@@ -1,10 +1,11 @@
 using Unity.VisualScripting;
 using UnityEngine;
 using TMPro;
+using static WeaponHandler;
 
 public class UIManager : MonoBehaviour
 {
-    Player player;
+    WeaponHandler playerWeaponHandler;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     const string PLAYER_TAG = "Player";
     const string CROSSHAIR_TAG = "Crosshair";
@@ -15,8 +16,8 @@ public class UIManager : MonoBehaviour
 
     private void Awake()
     {
-        if (GameObject.FindGameObjectWithTag(PLAYER_TAG).GetComponent<Player>())    
-            player = GameObject.FindGameObjectWithTag(PLAYER_TAG).GetComponent<Player>();
+        if (GameObject.FindGameObjectWithTag(PLAYER_TAG).GetComponent<WeaponHandler>())
+            playerWeaponHandler = GameObject.FindGameObjectWithTag(PLAYER_TAG).GetComponent<WeaponHandler>();
 
         crosshair = GameObject.FindGameObjectWithTag(CROSSHAIR_TAG);        //check if game object or component exists
         ammo = GameObject.FindGameObjectWithTag(AMMO_TAG);                  //
@@ -36,20 +37,20 @@ public class UIManager : MonoBehaviour
     }
 
     void SetCrossHair() {
-        if (!player)
+        if (!playerWeaponHandler)
             return;
 
-        switch (player.playerState) {
+        switch (playerWeaponHandler.weaponHandlerState) {
 
-        case Player.PlayerState.Idle:
+        case WeaponHandler.WeaponHandlerState.Idle:
             crosshair.SetActive(false);
             break;
 
-        case Player.PlayerState.AimingWeapon: 
+        case WeaponHandler.WeaponHandlerState.AimingWeapon: 
             crosshair.SetActive(false); 
             break;
 
-        case Player.PlayerState.EquippedWeapon:
+        case WeaponHandler.WeaponHandlerState.EquippedWeapon:
             crosshair.SetActive(true);
             break;
         
@@ -61,11 +62,11 @@ public class UIManager : MonoBehaviour
     }       
 
     void ShowAmmo(){
-        if(player && player.ActiveWeapon && ammo){
+        if(playerWeaponHandler && playerWeaponHandler.ActiveWeapon && ammo){
             if(!ammo.activeSelf){
                 ammo.gameObject.SetActive(true);
             }
-            ammoText.text = player.ActiveWeapon.ammoAmount.ToString();
+            ammoText.text = playerWeaponHandler.ActiveWeapon.ammoAmount.ToString();
         }
 
         else{

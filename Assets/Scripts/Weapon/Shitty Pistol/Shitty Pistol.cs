@@ -27,9 +27,18 @@ public class ShittyPistol : Weapon
         base.weaponShootCooldown = cooldown;
     }
 
-    override protected void Shoot()
+    protected override void Shoot()
     {
         base.Shoot();
+        PlayShootSfx();
+    }
+
+    protected override void PlayShootSfx()
+    {
+        if (audioSource.clip != null)
+        {
+            audioSource.PlayOneShot(audioSource.clip);
+        }
     }
 
 }

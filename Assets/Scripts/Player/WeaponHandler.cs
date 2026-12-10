@@ -6,11 +6,11 @@ using UnityEngine.InputSystem;
 using UnityEngine.ProBuilder.MeshOperations;
 using static Weapon;
 
-public class Player : MonoBehaviour
+public class WeaponHandler : MonoBehaviour
 {
     //-------------Weapon Handler Objects-------------
     //player state
-    public enum PlayerState
+    public enum WeaponHandlerState
     {
         Idle,
         EquippedWeapon,
@@ -19,8 +19,8 @@ public class Player : MonoBehaviour
         ReloadingWeapon
     }
     [field: SerializeField]
-    public PlayerState playerState { get; private set; } = PlayerState.Idle;
-    PlayerState previousState { get; set; }
+    public WeaponHandlerState weaponHandlerState { get; private set; } = WeaponHandlerState.Idle;
+    WeaponHandlerState previousState { get; set; }
     
     //game start weapon
     [SerializeField] GameObject StartWeaponGO; //prefab
@@ -64,7 +64,7 @@ public class Player : MonoBehaviour
     const string ACTIVEWEAPON_GO_TAG_STATIC = "ActiveWeapon";
 
     //layer 
-    const string WEAPON_LAYER_STRING = "Weapon";
+    const string WEAPON_LAYER_STRING = "Weapon";    // (mot used)
     
 
     void Awake()
@@ -76,7 +76,7 @@ public class Player : MonoBehaviour
     {
         if (StartWeaponGO)   //if start wepon object selected from editor start with that weapon
             SetStartWeapon();
-        SetPlayerState(PlayerState.Idle);   //seting initial player state at start
+        SetWeaponHandlerState(WeaponHandlerState.Idle);   //seting initial player state at start
 }
 
     // Update is called once per frame
@@ -107,15 +107,10 @@ public class Player : MonoBehaviour
 
 
     void OnEquip(InputValue context){   //press only button
-        //if (context.isPressed){
-            
-        //}
         EquipWeapon();
     }
 
     void OnDrop(InputValue context){    //press only button
-        //if (context.isPressed){
-        //}
         DropWeapon();
     }
 
@@ -126,20 +121,20 @@ public class Player : MonoBehaviour
         ActiveWeapon = CurrentWeaponGO.GetComponent<Weapon>();
         ActiveWeapon.PlayerEquip();
         SetActiveWeaponGOOffset();  
-        playerState = PlayerState.EquippedWeapon;
+        weaponHandlerState = WeaponHandlerState.EquippedWeapon;
     }
 
     public void ShootWeapon(bool shoot){
 
         if (CurrentWeaponGO && ActiveWeapon && shoot)   //start shoot if left mouse pressed
         {
-            SetPlayerState(PlayerState.ShootingWeapon); //change player state
+            SetWeaponHandlerState(WeaponHandlerState.ShootingWeapon); //change player state
             ActiveWeapon.PlayerShoot();
         }
 
         else if (CurrentWeaponGO && ActiveWeapon && !shoot) //end shoot if left mouse released
         {
-            SetPlayerState(previousState);  //set player state to previous state
+            SetWeaponHandlerState(previousState);  //set player state to previous state
         }
     }
 
@@ -168,14 +163,16 @@ public class Player : MonoBehaviour
         ActiveWeapon = equipingWeapon;
         ActiveWeapon.PlayerEquip();
         //set player state
-        SetPlayerState(PlayerState.EquippedWeapon); 
+        SetWeaponHandlerState(WeaponHandlerState.EquippedWeapon); 
         //set active weapon offset
         ResetActiveWeaponGOPosition();  //reset previous weappons position offset from active weapon game object to prevent offset bugs
         SetActiveWeaponGOOffset();   //add weapon position offset to active weapon game object for different weapons
+
+        SetAimZoomInGOOffset();
     }
 
     public void DropWeapon(){
-        if (!CurrentWeaponGO && !ActiveWeapon || playerState != PlayerState.EquippedWeapon)
+        if (!CurrentWeaponGO && !ActiveWeapon || weaponHandlerState != WeaponHandlerState.EquippedWeapon)
             return;
 
         CurrentWeaponGO.transform.SetParent(null, true);
@@ -183,26 +180,27 @@ public class Player : MonoBehaviour
         ActiveWeapon.PlayerDrop();
         //reset active weapon game object position to undo weapon offset
         ResetActiveWeaponGOPosition();
+        ResetAimZoomInGOOffset();
         ActiveWeapon = null;
-        SetPlayerState(PlayerState.Idle); //Change player state to initial state
+        SetWeaponHandlerState(WeaponHandlerState.Idle); //Change player state to initial state
     }
 
     public void AimWeapon(bool takeAim){
-        if (CurrentWeaponGO && ActiveWeapon && playerState != PlayerState.ShootingWeapon && takeAim) //!= WeaponState.Shooting -> to prevent a animation bug
+        if (CurrentWeaponGO && ActiveWeapon && weaponHandlerState != WeaponHandlerState.ShootingWeapon && takeAim) //!= WeaponState.Shooting -> to prevent a animation bug
         {
             DisableInputAction(SHOOT_IA_STRING);    //disable shoot input to prevent interference
             AimZoomIn();
             ActiveWeapon.weaponState = WeaponState.Aiming;
-            SetPlayerState(PlayerState.AimingWeapon);
+            SetWeaponHandlerState(WeaponHandlerState.AimingWeapon);
             EnableInputAction(SHOOT_IA_STRING); //enable shoot inpu
         }
 
-        else if (CurrentWeaponGO && ActiveWeapon && playerState == PlayerState.AimingWeapon  || playerState == PlayerState.ShootingWeapon && previousState == PlayerState.AimingWeapon && !takeAim) //if last state isn't aiming means player was shooting. Check if only zoom out after aiming
+        else if (CurrentWeaponGO && ActiveWeapon && weaponHandlerState == WeaponHandlerState.AimingWeapon  || weaponHandlerState == WeaponHandlerState.ShootingWeapon && previousState == WeaponHandlerState.AimingWeapon && !takeAim) //if last state isn't aiming means player was shooting. Check if only zoom out after aiming
         {
             DisableInputAction(SHOOT_IA_STRING);
             AimZoomOut();
             ActiveWeapon.weaponState = WeaponState.Equipped;
-            SetPlayerState(PlayerState.EquippedWeapon);
+            SetWeaponHandlerState(WeaponHandlerState.EquippedWeapon);
             EnableInputAction(SHOOT_IA_STRING);
         }
     }
@@ -269,6 +267,19 @@ public class Player : MonoBehaviour
         ActiveWeaponGO.transform.localPosition += ActiveWeapon.weaponPositionOffset;
     }
 
+    void SetAimZoomInGOOffset(){
+        if (!ActiveWeaponGO && !ActiveWeapon)
+            return;
+        aimZoomInPos.transform.localPosition += ActiveWeapon.weaponZoomInPositionOffset;
+
+    }
+
+    void ResetAimZoomInGOOffset(){
+        if (!ActiveWeaponGO && !ActiveWeapon)
+            return;
+        aimZoomInPos.transform.localPosition -= ActiveWeapon.weaponZoomInPositionOffset;
+    }
+
     void AimZoomIn(){
         if (AimZoomOutCoroutine != null)
             StopCoroutine(AimZoomOutCoroutine);
@@ -276,7 +287,7 @@ public class Player : MonoBehaviour
         if (AimZoomOutCameraCoroutine != null)
             StopCoroutine(AimZoomOutCameraCoroutine);
 
-
+        //Vector3 target = aimZoomInPos.transform.localPosition + ActiveWeapon.weaponZoomInPositionOffset;
         AimZoomInCoroutine = StartCoroutine(AimToTarget(aimZoomInPos.transform.localPosition));
         AimZoomInCameraCoroutine = StartCoroutine(ZoomCamera(zoomInFov));
 
@@ -294,12 +305,12 @@ public class Player : MonoBehaviour
         AimZoomOutCameraCoroutine = StartCoroutine(ZoomCamera(zoomOutFov));
     }
 
-    void SetPlayerState(PlayerState ps){
-        previousState = playerState;    //playerState should be defined at the propert seection
-        playerState = ps;   
+    void SetWeaponHandlerState(WeaponHandlerState ps){
+        previousState = weaponHandlerState;    //weaponHandlerState should be defined at the propert seection
+        weaponHandlerState = ps;   
 
-        if(previousState == playerState && ActiveWeapon && ActiveWeaponGO){
-            previousState = PlayerState.EquippedWeapon;
+        if(previousState == weaponHandlerState && ActiveWeapon && ActiveWeaponGO){
+            previousState = WeaponHandlerState.EquippedWeapon;
         }
     }
 

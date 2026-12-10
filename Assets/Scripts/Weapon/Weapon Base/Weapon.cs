@@ -25,6 +25,7 @@ public abstract class Weapon : MonoBehaviour
     protected Rigidbody rb;
     protected SphereCollider takeWeaponCollider;
     public Vector3 weaponPositionOffset { get; protected set; } = Vector3.zero; //add to ActiveWeaponGO
+    public Vector3 weaponZoomInPositionOffset { get; protected set; }
     //particle system
     protected ParticleSystem muzzleFlash;
 
@@ -34,6 +35,10 @@ public abstract class Weapon : MonoBehaviour
     protected const string SHOOT_TRIGGER = "Shoot";
     protected const string RELOAD_TRIGGER = "Reload";
     protected const string AIM_TRIGGER = "Aim";
+
+    //
+    protected AudioSource audioSource;
+
     //tags
     protected const string ROBOT_TAG = "Robot";
 
@@ -51,7 +56,8 @@ public abstract class Weapon : MonoBehaviour
         muzzleFlash = GetComponentInChildren<ParticleSystem>();
         rb = GetComponent<Rigidbody>();
         takeWeaponCollider = GetComponentInChildren<SphereCollider>();
-        if(LayerMask.NameToLayer(WEAPON_LAYER_STRING) != -1) // check if there is a layer
+        audioSource = GetComponent<AudioSource>();
+        if (LayerMask.NameToLayer(WEAPON_LAYER_STRING) != -1) // check if there is a layer
             takeWeaponCollider.gameObject.layer = LayerMask.NameToLayer(WEAPON_LAYER_STRING); //set "Weapon" layer
         SetWeaponProperties();
     }
@@ -70,7 +76,9 @@ public abstract class Weapon : MonoBehaviour
     
     //abstract methods
     protected abstract void SetWeaponProperties();
-    
+
+    protected abstract void PlayShootSfx();
+
     //particle system methods
     protected void PlayMuzzleFlash(){
         muzzleFlash.Play();
