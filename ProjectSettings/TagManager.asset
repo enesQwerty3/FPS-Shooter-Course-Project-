@@ -12,6 +12,7 @@ TagManager:
   - AimZoomOutPos
   - FOV Camera
   - Ammo
+  - PlayerCapsule
   layers:
   - Default
   - TransparentFX

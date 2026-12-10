@@ -1,9 +1,12 @@
 using System.Collections;
+using TMPro;
 using Unity.Cinemachine;
+using Unity.Collections;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.ProBuilder.MeshOperations;
+using UnityEngine.UIElements;
 using static Weapon;
 
 public class WeaponHandler : MonoBehaviour
@@ -27,7 +30,9 @@ public class WeaponHandler : MonoBehaviour
     
     //active weapon placeholder
     [SerializeField] GameObject ActiveWeaponGO { set; get; }  //prefab
-    
+
+    [SerializeField] GameObject Capsule;
+
     //active weapon
     public Weapon ActiveWeapon { private set;  get; }
     [field: SerializeField]
@@ -45,27 +50,37 @@ public class WeaponHandler : MonoBehaviour
     const string AIM_IA_STRING = "Aim";
     const string EQUIP_IA_STRING = "Equip";
     const string DROP_IA_STRING = "Drop";
+    const string LEAN_L_STRING = "LeanLeft";
+    const string LEAN_R_STRING = "LeanRight";
 
     //player properties
     const float equipWeaponRange = 200f;    //change it to a real value!
     const float zoomInFov = 30f;
     const float zoomOutFov = 60f;
-  
+    const float leanLeftAngle = 25f;
+    const float leanRightAngle = -25f;
+
     [SerializeField] float aimSpeed = 10f;
+    [SerializeField] float leanSpeed = 10f;
+    
+    //coroutines
     Coroutine AimZoomInCoroutine;
     Coroutine AimZoomOutCoroutine;
     Coroutine AimZoomInCameraCoroutine;
     Coroutine AimZoomOutCameraCoroutine;
+    Coroutine LeanLeftCoroutine;
+    Coroutine LeanRightCoroutine;
+    Coroutine LeanResetCoroutine;
 
     //tags
     const string AIM_ZOOM_IN_TAG = "AimZoomInPos";
     const string AIM_ZOOM_OUT_TAG = "AimZoomOutPos";
     const string FOV_CAMERA_TAG = "FOV Camera";
     const string ACTIVEWEAPON_GO_TAG_STATIC = "ActiveWeapon";
-
+    const string CAPSULE_TAG = "PlayerCapsule";
     //layer 
     const string WEAPON_LAYER_STRING = "Weapon";    // (mot used)
-    
+
 
     void Awake()
     {
@@ -77,12 +92,17 @@ public class WeaponHandler : MonoBehaviour
         if (StartWeaponGO)   //if start wepon object selected from editor start with that weapon
             SetStartWeapon();
         SetWeaponHandlerState(WeaponHandlerState.Idle);   //seting initial player state at start
-}
+    }
 
     // Update is called once per frame
     void Update()
     {
         
+    }
+
+    private void FixedUpdate()
+    {
+      
     }
 
     //set defined objects in awake
@@ -92,6 +112,7 @@ public class WeaponHandler : MonoBehaviour
         ActiveWeaponGO = GameObject.FindGameObjectWithTag(ACTIVEWEAPON_GO_TAG_STATIC);
         cinemachineCamera = GameObject.FindGameObjectWithTag(FOV_CAMERA_TAG).GetComponent<CinemachineVirtualCamera>();
         playerActionMap = GetComponent<PlayerInput>().actions.FindActionMap("Player");
+        Capsule = GameObject.FindGameObjectWithTag(CAPSULE_TAG);
     }
 
     //input functions
@@ -112,6 +133,32 @@ public class WeaponHandler : MonoBehaviour
 
     void OnDrop(InputValue context){    //press only button
         DropWeapon();
+    }
+
+    void OnLeanLeft(InputValue context) {
+        if (context.isPressed){
+            DisableInputAction(LEAN_R_STRING);
+            LeanLeft();
+        }
+
+        else{
+            EnableInputAction(LEAN_R_STRING);
+            ResetLean();
+        }
+    }
+
+    void OnLeanRight(InputValue context) {
+        if (context.isPressed)
+        {
+            DisableInputAction(LEAN_L_STRING);
+            LeanRight();
+        }
+
+        else
+        {
+            EnableInputAction(LEAN_L_STRING);
+            ResetLean();
+        }
     }
 
     //weapon functions
@@ -304,6 +351,112 @@ public class WeaponHandler : MonoBehaviour
         AimZoomOutCoroutine = StartCoroutine(AimToTarget(aimZoomOutPos.transform.localPosition + ActiveWeapon.weaponPositionOffset));   //add weapon position offset to zoom out pos to zoom out correct pos
         AimZoomOutCameraCoroutine = StartCoroutine(ZoomCamera(zoomOutFov));
     }
+
+    IEnumerator Lean(float angle)
+    {
+        while (Mathf.Abs(Mathf.DeltaAngle(Capsule.transform.eulerAngles.z, angle)) > 1f)
+        {
+            
+            float direction = 0f;
+            
+            if(angle > 0){
+                direction = 1f;
+            }
+
+            else{
+                direction = -1f;
+            }
+
+            float amount = direction * leanSpeed * Time.fixedDeltaTime;
+            Capsule.transform.Rotate(Vector3.forward, amount);
+
+            if (Mathf.Abs(Mathf.DeltaAngle(Capsule.transform.eulerAngles.z, angle)) <= 1f)
+            {
+                Capsule.transform.eulerAngles = new Vector3(
+                                                            transform.eulerAngles.x,
+                                                            transform.eulerAngles.y,
+                                                            angle
+                                                            );
+                yield break;
+            }
+
+            yield return new WaitForFixedUpdate();
+        }
+
+    }
+
+    IEnumerator eResetLean(float angle)
+    {
+        while (Mathf.Abs(Mathf.DeltaAngle(Capsule.transform.eulerAngles.z, angle)) > 1f)
+        {
+            Vector3 direction;
+            float amount = leanSpeed * Time.fixedDeltaTime;
+            if (Mathf.DeltaAngle(0, Capsule.transform.eulerAngles.z) > 0)   // check ig degree positive or negative
+            {
+                direction = Vector3.back;
+            }
+
+            else
+            {
+                direction = Vector3.forward;
+            }
+            
+            Capsule.transform.Rotate(direction, amount);
+
+
+            if (Mathf.Abs(Mathf.DeltaAngle(Capsule.transform.eulerAngles.z, angle)) <= 3f)
+            {
+                Capsule.transform.eulerAngles = new Vector3(
+                                    transform.eulerAngles.x,
+                                    transform.eulerAngles.y,
+                                    angle
+                                    );
+                yield break;
+            }
+
+            yield return new WaitForFixedUpdate();
+        }
+    }
+
+    void LeanLeft()
+    {
+        if (LeanLeftCoroutine != null) return;
+        if (LeanResetCoroutine != null)
+            StopCoroutine(LeanResetCoroutine);
+
+        float leanAngle = leanLeftAngle;
+        LeanLeftCoroutine = StartCoroutine(Lean(leanAngle));
+    }
+
+    void LeanRight()
+    {
+        if (LeanRightCoroutine != null) return;
+        if (LeanResetCoroutine != null)
+            StopCoroutine(LeanResetCoroutine);
+
+        float leanAngle = leanRightAngle;
+        LeanRightCoroutine = StartCoroutine(Lean(leanAngle));
+    }
+
+    void ResetLean()
+    {
+        if (LeanResetCoroutine != null) return;
+        if(LeanLeftCoroutine != null){
+            StopCoroutine(LeanLeftCoroutine);
+            LeanLeftCoroutine = null;
+        }
+
+        else if (LeanRightCoroutine != null)
+        {
+            StopCoroutine(LeanRightCoroutine);
+            LeanRightCoroutine = null;
+        }
+
+        float leanAngle = 0f;
+        LeanResetCoroutine = StartCoroutine(eResetLean(leanAngle));
+        LeanResetCoroutine = null;
+    }
+
 
     void SetWeaponHandlerState(WeaponHandlerState ps){
         previousState = weaponHandlerState;    //weaponHandlerState should be defined at the propert seection

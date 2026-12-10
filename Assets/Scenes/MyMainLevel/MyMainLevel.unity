@@ -57408,6 +57408,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Real Pistol
       objectReference: {fileID: 0}
+    - target: {fileID: 1410230524559760442, guid: a9f11b97a64f88e459b34dbbb5671b5d, type: 3}
+      propertyPath: m_Resource
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 1410230524559760442, guid: a9f11b97a64f88e459b34dbbb5671b5d, type: 3}
+      propertyPath: m_audioClip
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5304830833626353055, guid: a9f11b97a64f88e459b34dbbb5671b5d, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.48684335
@@ -92765,9 +92773,17 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 321894015565703792, guid: 905c70a5ad090d74aba48bef9459b64f, type: 3}
+      propertyPath: m_TagString
+      value: PlayerCapsule
+      objectReference: {fileID: 0}
     - target: {fileID: 346128927978510219, guid: 905c70a5ad090d74aba48bef9459b64f, type: 3}
       propertyPath: aimSpeed
       value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 346128927978510219, guid: 905c70a5ad090d74aba48bef9459b64f, type: 3}
+      propertyPath: leanSpeed
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 346128927978510219, guid: 905c70a5ad090d74aba48bef9459b64f, type: 3}
       propertyPath: StartWeaponGO
