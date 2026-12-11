@@ -15,6 +15,7 @@ public abstract class Weapon : MonoBehaviour
     }
 
     //weapon properties
+    public int weaponID { get; protected set; } = 0;
     protected float weaponRange { get; set; } = 0f;
     protected int weaponDamage { get; set; } = 0;
     protected int magSize{  get; set; } = 0;
@@ -43,13 +44,13 @@ public abstract class Weapon : MonoBehaviour
     protected const string ROBOT_TAG = "Robot";
 
     //layer string
-    const string WEAPON_LAYER_STRING = "Weapon";
+    const string ENEMY_LAYER_STRING = "Enemy";
 
     //class properties
     public float cooldownTimer { get; private set; } = 0f;
     public bool startWeaponCooldown { get; private set; } = false;
     public bool canShoot { get; private set; } = true;
-    public int ammoAmount { get; protected set; } = 0;
+    public int ammoAmount { get; set; } = 0;  //should be on player not weapon! (change)
 
     protected virtual void Awake()
     {
@@ -57,8 +58,6 @@ public abstract class Weapon : MonoBehaviour
         rb = GetComponent<Rigidbody>();
         takeWeaponCollider = GetComponentInChildren<SphereCollider>();
         audioSource = GetComponent<AudioSource>();
-        if (LayerMask.NameToLayer(WEAPON_LAYER_STRING) != -1) // check if there is a layer
-            takeWeaponCollider.gameObject.layer = LayerMask.NameToLayer(WEAPON_LAYER_STRING); //set "Weapon" layer
         SetWeaponProperties();
     }
 
@@ -144,7 +143,7 @@ public abstract class Weapon : MonoBehaviour
         previousState = weaponState;    // previousState = weaponState -> to prevent a animation bug
         weaponState = WeaponState.Shooting;
         RaycastHit hit;
-        Physics.Raycast(Camera.main.transform.position, Camera.main.transform.forward, out hit, weaponRange);
+        Physics.Raycast(Camera.main.transform.position, Camera.main.transform.forward, out hit, weaponRange, LayerMask.GetMask(ENEMY_LAYER_STRING));
         PlayMuzzleFlash();
         SetAmmoAmount(-1);
         startWeaponCooldown = true; //start weapon cooldown
@@ -214,7 +213,7 @@ public abstract class Weapon : MonoBehaviour
     }
 
     void SetAmmoAmount(int value) {
-        ammoAmount = (ammoAmount + value) % magSize  < 0 ? ammoAmount = 0 : (ammoAmount + value) % magSize; //don't let ammo amount to be lower than 0 and more than magSize
+        ammoAmount = ammoAmount + value < 0 ? ammoAmount = 0 : ammoAmount + value; //don't let ammo amount to be lower than 0 and more than magSize
     }
 
 

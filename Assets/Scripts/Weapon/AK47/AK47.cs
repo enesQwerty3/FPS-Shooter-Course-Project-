@@ -5,6 +5,7 @@ using UnityEditor.Rendering.PostProcessing;
 public class AK47 : Weapon
 {
     WeaponHandler playerWeaponHandler;
+    const int weaponID = 47;
     const float range = 400f;
     const int damage = 5;
     const float cooldown = 0.2f;
@@ -31,6 +32,7 @@ public class AK47 : Weapon
 
     protected override void SetWeaponProperties()
     {
+        base.weaponID = weaponID;  
         base.weaponDamage = damage;
         base.weaponRange = range;
         base.weaponShootCooldown = cooldown;

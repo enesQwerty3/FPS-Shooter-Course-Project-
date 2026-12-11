@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class ShittyPistol : Weapon
 {
+    const int weaponID = -1;
     float range = 100f;
     int damage = 1;
     float cooldown = 2f;
@@ -22,6 +23,7 @@ public class ShittyPistol : Weapon
     }
 
     protected override void SetWeaponProperties(){
+        base.weaponID = weaponID;
         base.weaponDamage = damage;
         base.weaponRange = range;
         base.weaponShootCooldown = cooldown;

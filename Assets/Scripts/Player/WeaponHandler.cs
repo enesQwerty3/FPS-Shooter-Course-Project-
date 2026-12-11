@@ -41,8 +41,9 @@ public class WeaponHandler : MonoBehaviour
     GameObject aimZoomOutPos;
     //-------------Weapon Handler Objects-------------
 
-    //camera 
+    //cameras
     CinemachineVirtualCamera cinemachineCamera;
+    Camera weaponCamera;
 
     //Player Input
     InputActionMap playerActionMap;
@@ -60,8 +61,8 @@ public class WeaponHandler : MonoBehaviour
     const float leanLeftAngle = 25f;
     const float leanRightAngle = -25f;
 
-    [SerializeField] float aimSpeed = 10f;
-    [SerializeField] float leanSpeed = 10f;
+    [SerializeField] float aimSpeed = 7f;
+    [SerializeField] float leanSpeed = 50f;
     
     //coroutines
     Coroutine AimZoomInCoroutine;
@@ -76,6 +77,7 @@ public class WeaponHandler : MonoBehaviour
     const string AIM_ZOOM_IN_TAG = "AimZoomInPos";
     const string AIM_ZOOM_OUT_TAG = "AimZoomOutPos";
     const string FOV_CAMERA_TAG = "FOV Camera";
+    const string WEAPON_CAMERA_TAG = "WeaponCamera";
     const string ACTIVEWEAPON_GO_TAG_STATIC = "ActiveWeapon";
     const string CAPSULE_TAG = "PlayerCapsule";
     //layer 
@@ -111,6 +113,7 @@ public class WeaponHandler : MonoBehaviour
         aimZoomOutPos = GameObject.FindGameObjectWithTag(AIM_ZOOM_OUT_TAG);
         ActiveWeaponGO = GameObject.FindGameObjectWithTag(ACTIVEWEAPON_GO_TAG_STATIC);
         cinemachineCamera = GameObject.FindGameObjectWithTag(FOV_CAMERA_TAG).GetComponent<CinemachineVirtualCamera>();
+        weaponCamera = GameObject.FindGameObjectWithTag(WEAPON_CAMERA_TAG).GetComponent<Camera>();
         playerActionMap = GetComponent<PlayerInput>().actions.FindActionMap("Player");
         Capsule = GameObject.FindGameObjectWithTag(CAPSULE_TAG);
     }
@@ -192,7 +195,7 @@ public class WeaponHandler : MonoBehaviour
             return;
         // ray cast to equip dropped weapon
         RaycastHit hit;
-        Physics.Raycast(Camera.main.transform.position, Camera.main.transform.forward, out hit, equipWeaponRange, LayerMask.NameToLayer(WEAPON_LAYER_STRING));
+        Physics.Raycast(Camera.main.transform.position, Camera.main.transform.forward, out hit, equipWeaponRange);
         Weapon equipingWeapon = hit.collider.gameObject.GetComponentInParent<Weapon>();
         //return if raycast hit something else
         if (equipingWeapon == null) 
@@ -255,15 +258,15 @@ public class WeaponHandler : MonoBehaviour
     //coroutines
     IEnumerator AimToTarget(Vector3 targetPosition)
     {
-        while (Vector3.Distance(ActiveWeaponGO.transform.localPosition, targetPosition) > 0.01f)
+        while (Vector3.Distance(ActiveWeaponGO.transform.localPosition, targetPosition) > 0.001f)
         {
             ActiveWeaponGO.transform.localPosition = Vector3.Lerp(
             ActiveWeaponGO.transform.localPosition,
             targetPosition,
-            Time.fixedDeltaTime * aimSpeed
+            Time.fixedDeltaTime * aimSpeed * 1.5f
             );
 
-            if (Vector3.Distance(ActiveWeaponGO.transform.localPosition, targetPosition) <= 0.01f)
+            if (Vector3.Distance(ActiveWeaponGO.transform.localPosition, targetPosition) < 0.001f)
             {
                 ActiveWeaponGO.transform.localPosition = targetPosition;
                 yield break;
@@ -276,16 +279,23 @@ public class WeaponHandler : MonoBehaviour
     IEnumerator ZoomCamera(float zoomAmount){
         while (cinemachineCamera.m_Lens.FieldOfView != zoomAmount)
         {
-
+            
             cinemachineCamera.m_Lens.FieldOfView = Mathf.Lerp(
             cinemachineCamera.m_Lens.FieldOfView,
             zoomAmount, 
             Time.fixedDeltaTime * aimSpeed
             );
 
+            weaponCamera.fieldOfView = Mathf.Lerp(
+            weaponCamera.fieldOfView,
+            zoomAmount,
+            Time.fixedDeltaTime * aimSpeed
+            );
+
             float diff = cinemachineCamera.m_Lens.FieldOfView - zoomAmount < 0 ? (cinemachineCamera.m_Lens.FieldOfView - zoomAmount) * -1 : (cinemachineCamera.m_Lens.FieldOfView - zoomAmount) * 1;
-            if (diff <= 0.1f){
+            if (diff < 0.1f){
                 cinemachineCamera.m_Lens.FieldOfView = zoomAmount;
+                weaponCamera.fieldOfView = zoomAmount;
                 yield break;
             }
 
@@ -420,6 +430,7 @@ public class WeaponHandler : MonoBehaviour
 
     void LeanLeft()
     {
+        if (!ActiveWeapon && !CurrentWeaponGO) return;
         if (LeanLeftCoroutine != null) return;
         if (LeanResetCoroutine != null)
             StopCoroutine(LeanResetCoroutine);
@@ -430,6 +441,7 @@ public class WeaponHandler : MonoBehaviour
 
     void LeanRight()
     {
+        if (!ActiveWeapon && !CurrentWeaponGO) return;
         if (LeanRightCoroutine != null) return;
         if (LeanResetCoroutine != null)
             StopCoroutine(LeanResetCoroutine);
@@ -476,4 +488,13 @@ public class WeaponHandler : MonoBehaviour
     {
         playerActionMap.FindAction(INPUT_ACTION_STRING).Disable();
     }
-}
+
+    public void TakeAmmo(int amount){
+        if (ActiveWeapon && CurrentWeaponGO)
+        {
+            ActiveWeapon.ammoAmount += amount;
+
+        }
+        
+    }
+}       

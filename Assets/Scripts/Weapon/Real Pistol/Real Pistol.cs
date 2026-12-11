@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class RealPistol : Weapon
 {
+    const int weaponID = 6;
     float range = 200f;
     int damage = 2;
     float cooldown = 1f;
@@ -28,6 +29,7 @@ public class RealPistol : Weapon
 
     protected override void SetWeaponProperties()
     {
+        base.weaponID = weaponID;
         base.weaponDamage = damage;
         base.weaponRange = range;
         base.weaponShootCooldown = cooldown;

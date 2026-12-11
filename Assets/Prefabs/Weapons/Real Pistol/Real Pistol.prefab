@@ -14,11 +14,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 199669651405181594, guid: 41236ddb97b001d499cadd3503c086dc, type: 3}
       propertyPath: m_Layer
-      value: 2
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 279119747375007141, guid: 41236ddb97b001d499cadd3503c086dc, type: 3}
       propertyPath: m_Layer
-      value: 2
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 560585288466575159, guid: 41236ddb97b001d499cadd3503c086dc, type: 3}
       propertyPath: m_Convex
@@ -129,6 +129,10 @@ PrefabInstance:
     - target: {fileID: 6169776771429997549, guid: 3970ec848d3fa0743a612605e32a9876, type: 3}
       propertyPath: m_Name
       value: Muzzle Flash Particle
+      objectReference: {fileID: 0}
+    - target: {fileID: 6169776771429997549, guid: 3970ec848d3fa0743a612605e32a9876, type: 3}
+      propertyPath: m_Layer
+      value: 7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
