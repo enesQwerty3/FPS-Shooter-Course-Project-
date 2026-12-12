@@ -3,12 +3,13 @@ using UnityEngine.AI;
 
 public class Robot : MonoBehaviour
 {
+    public static readonly string ROBOT_TAG = "Robot";
     NavMeshAgent agent;
     [SerializeField] ParticleSystem DestroyParticles;
     [SerializeField] Transform PlayerTransform;
-    [SerializeField] int Health = 3;
+    [field: SerializeField] 
+    public int Health { get; private set; } = 3;
     [SerializeField] float destroyAfterSeconds = 3f;
-
     void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
@@ -23,25 +24,25 @@ public class Robot : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        CheckHealth();
+
     }
 
     public void TakeDamage(int damage){
-        if (Health > 0)
-            Health -= damage;
-        //Debug.Log("Health: " + Health.ToString());
-    }
-
-    void CheckHealth(){
-        if (Health <= 0)
-        {
-            DestroyRobot();    
+        
+        Health -= damage;
+        if(Health <= 0){
+            Health = 0;
+            DestroyRobot();
         }
     }
 
-    void DestroyRobot(){
-        DestroyParticles.Play();
+    public void StopRobot(){
         agent.isStopped = true; //stop movement
+    }
+
+    public void DestroyRobot(){
+        DestroyParticles.Play();
+        StopRobot();     
         Destroy(gameObject, destroyAfterSeconds);
     }
 }
