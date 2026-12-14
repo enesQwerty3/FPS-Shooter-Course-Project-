@@ -15,6 +15,9 @@ TagManager:
   - PlayerCapsule
   - WeaponCamera
   - Health
+  - DeathCamPos
+  - LevelManager
+  - UIManager
   layers:
   - Default
   - TransparentFX

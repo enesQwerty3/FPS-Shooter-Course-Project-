@@ -24,7 +24,7 @@ public class Ammo : MonoBehaviour
         if(other.gameObject.CompareTag(Player.PLAYER_TAG)){
 
             WeaponHandler playerWeaponHandler = other.GetComponent<WeaponHandler>();
-            if (playerWeaponHandler != null && ammoSO.ammoType == playerWeaponHandler.ActiveWeapon.weaponID) {
+            if (playerWeaponHandler != null && playerWeaponHandler.ActiveWeapon != null && ammoSO.ammoType == playerWeaponHandler.ActiveWeapon.weaponID) {
                 if (!ammoSO)
                     return;
                 playerWeaponHandler.TakeAmmo(ammoSO.ammoAmount);

@@ -11,9 +11,11 @@ public class UIManager : MonoBehaviour
     const string CROSSHAIR_TAG = "Crosshair";
     const string AMMO_TAG = "Ammo";
     const string HEALTH_TAG = "Health";
+    //UI elements
     GameObject crosshair;
     GameObject ammo;
     GameObject health;
+    //texts
     TMP_Text ammoText;
     TMP_Text healthText;
 
@@ -40,9 +42,13 @@ public class UIManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        SetCrossHair();
-        ShowAmmo();
-        ShowHealth();
+        if (player.playerState != Player.PlayerState.Dead)
+        {
+            SetCrossHair();
+            ShowAmmo();
+            ShowHealth();
+
+        }
     }
 
     void SetCrossHair() {
@@ -94,5 +100,11 @@ public class UIManager : MonoBehaviour
             }
             healthText.text = player.health.ToString();
         }
+    }
+
+    public void DisableUI(){
+        crosshair.SetActive(false);
+        ammo.SetActive(false);
+        health.SetActive(false);
     }
 }

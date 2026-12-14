@@ -5,7 +5,7 @@ public class Explode : MonoBehaviour
     Robot robot;
     ParticleSystem explosionParticleSystem;
     bool explode = false;
-
+    [SerializeField] int explodeDamage = 50;
     void Awake()
     {
         explosionParticleSystem = GetComponentInChildren<ParticleSystem>();
@@ -41,7 +41,7 @@ public class Explode : MonoBehaviour
     void DamagePlayer(){
         Player player = GameObject.FindGameObjectWithTag(Player.PLAYER_TAG).GetComponent<Player>();
         if (!player) return;
-        player.TakeDamege(10);
+        player.TakeDamege(explodeDamage);
 
     }
 
