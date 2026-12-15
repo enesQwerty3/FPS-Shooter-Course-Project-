@@ -32,7 +32,7 @@ public class EnemySpawnGate : MonoBehaviour
 
 
     void SpawnEnemy(){
-        if(EnemyList.Count == 0){
+        if(EnemyList.Count == 0 && player.activeSelf){
             for (int i = 0; i < enemySpawnAmount; i++) {
                 GameObject Enemy = Instantiate(EnemyPrefab, enemySpawnPos.position, Quaternion.identity);
                 EnemyList.Add(Enemy);
@@ -53,7 +53,7 @@ public class EnemySpawnGate : MonoBehaviour
     }
 
     void CheckEnemy(){
-        if (!player.activeSelf) return;
+        if (player.IsDestroyed() || player == null) return;
         enemyCheckActiveTimer += Time.deltaTime;
         if (enemyCheckActiveTimer >= enemyCheckActiveDelay)
         {

@@ -18,6 +18,7 @@ TagManager:
   - DeathCamPos
   - LevelManager
   - UIManager
+  - Projectile
   layers:
   - Default
   - TransparentFX
