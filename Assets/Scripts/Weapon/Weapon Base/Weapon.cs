@@ -27,6 +27,9 @@ public abstract class Weapon : MonoBehaviour
     protected SphereCollider takeWeaponCollider;
     public Vector3 weaponPositionOffset { get; protected set; } = Vector3.zero; //add to ActiveWeaponGO
     public Vector3 weaponZoomInPositionOffset { get; protected set; }
+    GameObject WeaponModel;
+    string currentRifleModelLayer;
+
     //particle system
     protected ParticleSystem muzzleFlash;
 
@@ -37,14 +40,19 @@ public abstract class Weapon : MonoBehaviour
     protected const string RELOAD_TRIGGER = "Reload";
     protected const string AIM_TRIGGER = "Aim";
 
-    //
+    //audio
     protected AudioSource audioSource;
 
     //tags
     protected const string ROBOT_TAG = "Robot";
 
-    //layer string
+    //names
+    const string WEAPON_MODEL_STRING  = "Modal/Weapon";
+
+    //layers
     const string ENEMY_LAYER_STRING = "Enemy";
+    const string WEAPON_LAYER_STRING = "Weapon";
+    const string DEFAULT_LAYER_STRING = "Default";
 
     //class properties
     public float cooldownTimer { get; private set; } = 0f;
@@ -58,6 +66,8 @@ public abstract class Weapon : MonoBehaviour
         rb = GetComponent<Rigidbody>();
         takeWeaponCollider = GetComponentInChildren<SphereCollider>();
         audioSource = GetComponent<AudioSource>();
+        currentRifleModelLayer = LayerMask.LayerToName(gameObject.layer);
+        WeaponModel = gameObject.transform.Find(WEAPON_MODEL_STRING).gameObject;
         SetWeaponProperties();
     }
 
@@ -173,6 +183,8 @@ public abstract class Weapon : MonoBehaviour
         rb.useGravity = false;
         rb.isKinematic = true;
         takeWeaponCollider.enabled = false;
+        currentRifleModelLayer = WEAPON_LAYER_STRING;
+        WeaponModel.layer = LayerMask.NameToLayer(WEAPON_LAYER_STRING);  //change rifle layer to the weapon layer for rendering it in weapon camera to prevent wall clipping
     }
 
     protected virtual void Drop()
@@ -181,6 +193,8 @@ public abstract class Weapon : MonoBehaviour
         rb.useGravity = true;
         rb.isKinematic = false;
         takeWeaponCollider.enabled = true;
+        currentRifleModelLayer = DEFAULT_LAYER_STRING;
+        WeaponModel.layer = LayerMask.NameToLayer(DEFAULT_LAYER_STRING); //change layer to default not to see weapon through walls
     }
 
     protected virtual void Reload() //not finish yet

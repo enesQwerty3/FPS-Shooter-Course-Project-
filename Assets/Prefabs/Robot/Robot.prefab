@@ -67,7 +67,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fcf34d4a957022b4fa20f24b546e63ed, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  robot: {fileID: 0}
+  explodeDamage: 50
 --- !u!1 &1730993939697997757
 GameObject:
   m_ObjectHideFlags: 0
@@ -78,9 +78,9 @@ GameObject:
   m_Component:
   - component: {fileID: 4146761229203952578}
   - component: {fileID: 2805367911111614559}
-  - component: {fileID: 3840262553545769306}
-  - component: {fileID: 3508683629943419749}
   - component: {fileID: 1395205512876428746}
+  - component: {fileID: 3508683629943419749}
+  - component: {fileID: 3840262553545769306}
   m_Layer: 6
   m_Name: Robot
   m_TagString: Robot
@@ -126,43 +126,6 @@ NavMeshAgent:
   m_BaseOffset: 1
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
---- !u!114 &3840262553545769306
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1730993939697997757}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ffeb4fc945a5d9d4f99f66b01d99d032, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  DestroyParticles: {fileID: 0}
-  PlayerTransform: {fileID: 0}
-  Health: 3
-  destroyAfterSeconds: 3
---- !u!135 &3508683629943419749
-SphereCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1730993939697997757}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Radius: 0.5
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!95 &1395205512876428746
 Animator:
   serializedVersion: 7
@@ -185,6 +148,43 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!135 &3508683629943419749
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1730993939697997757}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.5
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &3840262553545769306
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1730993939697997757}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffeb4fc945a5d9d4f99f66b01d99d032, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  DestroyParticles: {fileID: 0}
+  PlayerTransform: {fileID: 0}
+  <Health>k__BackingField: 3
+  destroyAfterSeconds: 3
 --- !u!1 &8625407292398508042
 GameObject:
   m_ObjectHideFlags: 0

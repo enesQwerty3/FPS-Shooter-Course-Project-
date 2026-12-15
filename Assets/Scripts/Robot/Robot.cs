@@ -13,6 +13,7 @@ public class Robot : MonoBehaviour
     void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        PlayerTransform = GameObject.FindGameObjectWithTag(Player.PLAYER_TAG).GetComponent<Transform>();   
         DestroyParticles = GetComponentInChildren<ParticleSystem>();
     }
 

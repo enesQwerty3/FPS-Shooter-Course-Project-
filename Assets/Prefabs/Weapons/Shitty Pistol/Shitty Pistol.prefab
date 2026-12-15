@@ -50,7 +50,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 9d91fae2703d43046a1c37804ae23dad, type: 3}
       propertyPath: m_Name
-      value: Pistol_02_Blue_Team
+      value: Weapon
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 9d91fae2703d43046a1c37804ae23dad, type: 3}
       propertyPath: m_Layer
@@ -215,7 +215,8 @@ PrefabInstance:
       value: Shitty Pistol
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 2034139548027187696, guid: 2fa2a73577e64174bbf282185cf19c35, type: 3}
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 7561369251102516096, guid: 2fa2a73577e64174bbf282185cf19c35, type: 3}
       insertIndex: 0

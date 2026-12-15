@@ -217,7 +217,6 @@ public class WeaponHandler : MonoBehaviour
         //set active weapon offset
         ResetActiveWeaponGOPosition();  //reset previous weappons position offset from active weapon game object to prevent offset bugs
         SetActiveWeaponGOOffset();   //add weapon position offset to active weapon game object for different weapons
-
         SetAimZoomInGOOffset();
     }
 
