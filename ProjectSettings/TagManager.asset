@@ -19,6 +19,8 @@ TagManager:
   - LevelManager
   - UIManager
   - Projectile
+  - GameOver
+  - PlayerScore
   layers:
   - Default
   - TransparentFX

@@ -6,6 +6,8 @@ using UnityEngine.SceneManagement;
 
 public class LevelManager : MonoBehaviour
 {
+    //tag
+    public static readonly string LEVEL_MANAGER_TAG = "LevelManager";
     //player
     Player player;
     [SerializeField] GameObject playerGO;
@@ -46,7 +48,7 @@ public class LevelManager : MonoBehaviour
 
     void PlayerDead(){
         ActivatePlayerDeathCam();
-        Invoke("RestartLevel", 5f);
+        //Invoke("RestartLevel", 5f);
     }
 
     void ActivatePlayerDeathCam(){
@@ -57,7 +59,7 @@ public class LevelManager : MonoBehaviour
         uiManager.DisableUI();
     }
 
-    void RestartLevel(){
+    public void RestartLevel(){
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }

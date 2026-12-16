@@ -12,6 +12,8 @@ using static Weapon;
 public class WeaponHandler : MonoBehaviour
 {
     //-------------Weapon Handler Objects-------------
+    //player
+    public Player player { get; private set; }
     //player state
     public enum WeaponHandlerState
     {
@@ -109,6 +111,7 @@ public class WeaponHandler : MonoBehaviour
 
     //set defined objects in awake
     void SetWeaponHandlerObjects(){
+        player = GetComponent<Player>();
         aimZoomInPos = GameObject.FindGameObjectWithTag(AIM_ZOOM_IN_TAG);
         aimZoomOutPos = GameObject.FindGameObjectWithTag(AIM_ZOOM_OUT_TAG);
         ActiveWeaponGO = GameObject.FindGameObjectWithTag(ACTIVEWEAPON_GO_TAG_STATIC);
@@ -169,7 +172,7 @@ public class WeaponHandler : MonoBehaviour
         Transform ActiveWeaponGOTransform = ActiveWeaponGO.transform;
         CurrentWeaponGO = Instantiate(StartWeaponGO, ActiveWeaponGOTransform.localPosition, ActiveWeaponGOTransform.rotation, ActiveWeaponGOTransform);
         ActiveWeapon = CurrentWeaponGO.GetComponent<Weapon>();
-        ActiveWeapon.PlayerEquip();
+        ActiveWeapon.PlayerEquip(player);
         SetActiveWeaponGOOffset();  
         weaponHandlerState = WeaponHandlerState.EquippedWeapon;
     }
@@ -211,7 +214,7 @@ public class WeaponHandler : MonoBehaviour
         ResetTransform(CurrentWeaponGO);
         //set active weapon
         ActiveWeapon = equipingWeapon;
-        ActiveWeapon.PlayerEquip();
+        ActiveWeapon.PlayerEquip(player);
         //set player state
         SetWeaponHandlerState(WeaponHandlerState.EquippedWeapon); 
         //set active weapon offset

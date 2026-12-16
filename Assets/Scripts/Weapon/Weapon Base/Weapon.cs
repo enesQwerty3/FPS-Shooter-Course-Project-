@@ -1,5 +1,6 @@
 using UnityEngine;
 using StarterAssets;
+using UnityEditor.Build;
 
 public abstract class Weapon : MonoBehaviour
 {
@@ -15,6 +16,7 @@ public abstract class Weapon : MonoBehaviour
     }
 
     //weapon properties
+    public Player weaponEquippedByPlayer { get; private set; }
     public int weaponID { get; protected set; } = 0;
     protected float weaponRange { get; set; } = 0f;
     protected int weaponDamage { get; set; } = 0;
@@ -55,6 +57,7 @@ public abstract class Weapon : MonoBehaviour
     const string DEFAULT_LAYER_STRING = "Default";
 
     //class properties
+
     public float cooldownTimer { get; private set; } = 0f;
     public bool startWeaponCooldown { get; private set; } = false;
     public bool canShoot { get; private set; } = true;
@@ -168,7 +171,7 @@ public abstract class Weapon : MonoBehaviour
         switch (hitObject.tag)
         {
             case (ROBOT_TAG):
-                hitObject.GetComponent<Robot>().TakeDamage(weaponDamage); //damage enemy
+                hitObject.GetComponent<Robot>().TakeDamage(weaponDamage, weaponEquippedByPlayer); //damage enemy
                 break;
 
             default:
@@ -176,7 +179,9 @@ public abstract class Weapon : MonoBehaviour
         }
     }
 
-    protected virtual void Equip(){
+    protected virtual void Equip(Player equippedPlayer)
+    {
+        weaponEquippedByPlayer = equippedPlayer;
         weaponState = WeaponState.Equipped;
         rb.linearVelocity = Vector3.zero;   //stop previous physics movement
         rb.angularVelocity = Vector3.zero;  //
@@ -239,8 +244,8 @@ public abstract class Weapon : MonoBehaviour
         }
     }
 
-    public void PlayerEquip(){
-        Equip();
+    public void PlayerEquip(Player equippedPlayer){
+        Equip(equippedPlayer);
     }
 
     public void PlayerDrop(){

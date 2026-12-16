@@ -14,7 +14,9 @@ public class Player : MonoBehaviour
 
     //components 
     PlayerInput playerInput;
+    //propeerties
     public int health { get; private set; } = 100;
+    public int score { get; private set; } = 0;
 
     void Awake()
     {
@@ -55,5 +57,14 @@ public class Player : MonoBehaviour
 
     void EnableInput(){
         playerInput.actions.Enable();
+    }
+
+    public void AddScore(int value){
+        score += value;
+        Debug.Log("Player Score: " + score.ToString());
+    }
+
+    public void RemoveScore(int value) { 
+        score -= value;
     }
 }
