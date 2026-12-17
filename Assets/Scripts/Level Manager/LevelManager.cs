@@ -15,6 +15,8 @@ public class LevelManager : MonoBehaviour
     [SerializeField] GameObject weaponCamera;
     bool isPlayerDead = false;
     int gameOverVirtualCameraPriority = 20;
+    const int maxScore = 100;
+    const int startSceneIndex = 0;
     //UI
     UIManager uiManager;
     
@@ -34,6 +36,7 @@ public class LevelManager : MonoBehaviour
     void Update()
     {
         CheckPlayerDead();
+        CheckPlayerWin();
     }
 
     void CheckPlayerDead(){
@@ -46,9 +49,28 @@ public class LevelManager : MonoBehaviour
         }
     }
 
+
+    void CheckPlayerWin(){
+        if(!player) return;
+        if(player.playerState != Player.PlayerState.Dead && player.score == maxScore){
+            PlayerWin();
+        }
+    }
+
     void PlayerDead(){
         ActivatePlayerDeathCam();
+        uiManager.DisablePlayerUI();
+        uiManager.ShowGameOverUI();
         //Invoke("RestartLevel", 5f);
+    }
+
+    void PlayerWin() {
+        uiManager.ShowPlayerWinUI();
+        Invoke(nameof(LoadStartLevel), 3f);    
+    }
+
+    void LoadStartLevel(){
+        SceneManager.LoadScene(startSceneIndex);
     }
 
     void ActivatePlayerDeathCam(){
@@ -56,7 +78,6 @@ public class LevelManager : MonoBehaviour
         playerGO.SetActive(false);
         Destroy(playerGO, 3f);
         deathVirtualCamera.Priority = gameOverVirtualCameraPriority;
-        uiManager.DisableUI();
     }
 
     public void RestartLevel(){

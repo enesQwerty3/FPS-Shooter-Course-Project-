@@ -13,12 +13,14 @@ public class UIManager : MonoBehaviour
     const string HEALTH_TAG = "Health";
     const string GAMEOVER_TAG = "GameOver";
     const string PLAYER_SCORE_TAG = "PlayerScore";
+    const string PLAYER_WIN_TAG = "PlayerWin";
     //UI elements
     GameObject crosshair;
     GameObject ammo;
     GameObject health;
     GameObject gameOver;
     GameObject playerScore;
+    GameObject playerWin;
     //texts
     TMP_Text ammoText;
     TMP_Text healthText;
@@ -40,12 +42,14 @@ public class UIManager : MonoBehaviour
         gameOver = GameObject.FindGameObjectWithTag(GAMEOVER_TAG);
         playerScore = GameObject.FindGameObjectWithTag(PLAYER_SCORE_TAG);
         playerScoreText = playerScore.transform.Find("Score Value Text").gameObject.GetComponent<TMP_Text>();
+        playerWin = GameObject.FindGameObjectWithTag(PLAYER_WIN_TAG);
     }
 
     void Start()
     {
         ammo.gameObject.SetActive(false);
         gameOver.gameObject.SetActive(false);
+        playerWin.SetActive(false);
     }
 
     // Update is called once per frame
@@ -63,14 +67,9 @@ public class UIManager : MonoBehaviour
             ShowHealth();
             ShowScore();
         }
-
-        else if (player.playerState == Player.PlayerState.Dead){
-            EnableCursor();
-            ShowGameOverUI();
-            DisableScore();
-        }
     }
 
+    //UI component methods
     void SetCrossHair() {
         if (!playerWeaponHandler)
             return;
@@ -109,7 +108,6 @@ public class UIManager : MonoBehaviour
 
         }
     }
-
     void ShowHealth()
     {
         if (player)
@@ -133,11 +131,6 @@ public class UIManager : MonoBehaviour
     void DisableScore(){
         playerScore.gameObject.SetActive(false);   
     }
-
-    void ShowGameOverUI(){
-        gameOver.SetActive(true);
-    }
-
     void EnableCursor(){
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
@@ -149,11 +142,24 @@ public class UIManager : MonoBehaviour
         Cursor.lockState = CursorLockMode.Locked;
     }
 
+    //UI methods
+    public void ShowGameOverUI(){
+        EnableCursor();
+        DisableScore();
+        gameOver.SetActive(true);
+    }
 
-    public void DisableUI(){
+
+
+    public void DisablePlayerUI(){
         crosshair.SetActive(false);
         ammo.SetActive(false);
-        health.SetActive(false);
+        health.SetActive(false);       
+    }
+
+    public void ShowPlayerWinUI(){ 
+        playerWin.SetActive(true);
+    
     }
 
 

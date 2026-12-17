@@ -61,7 +61,6 @@ public class Player : MonoBehaviour
 
     public void AddScore(int value){
         score += value;
-        Debug.Log("Player Score: " + score.ToString());
     }
 
     public void RemoveScore(int value) { 
