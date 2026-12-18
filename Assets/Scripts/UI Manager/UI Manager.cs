@@ -131,12 +131,12 @@ public class UIManager : MonoBehaviour
     void DisableScore(){
         playerScore.gameObject.SetActive(false);   
     }
-    void EnableCursor(){
+    public void EnableCursor(){
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
     }
 
-    void DisableCursor()
+    public void DisableCursor()
     {
         Cursor.visible = false;
         Cursor.lockState = CursorLockMode.Locked;
@@ -159,7 +159,7 @@ public class UIManager : MonoBehaviour
 
     public void ShowPlayerWinUI(){ 
         playerWin.SetActive(true);
-    
+
     }
 
 

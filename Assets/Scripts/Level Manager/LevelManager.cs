@@ -71,6 +71,7 @@ public class LevelManager : MonoBehaviour
 
     void LoadStartLevel(){
         SceneManager.LoadScene(startSceneIndex);
+        uiManager.EnableCursor();
     }
 
     void ActivatePlayerDeathCam(){
